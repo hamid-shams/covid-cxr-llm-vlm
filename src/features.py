@@ -38,7 +38,8 @@ def column(d, loinc):
 def feature_matrix(d):
     X = pd.DataFrame(index=d.index)
     X["age"] = d["age.splits"].map({"[18,59]": 0, "(59,74]": 1, "(74,90]": 2})
-    X["male"] = d.gender_concept_name.map({"MALE": 1.0, "FEMALE": 0.0})
+    # Sex is NOT used: in the public release it is suppressed for every patient aged 18-59 who died
+    # (21 of 21), so its missingness would leak the outcome. See README, "Known data artifact".
     for k in {**CONDITIONS, **SYMPTOMS}:
         X[k] = d[k].map(lambda v: np.nan if pd.isna(v) else float(v != "No"))
     X["smoke"] = d.smoking_status_v.map({"Never": 0.0, "Former": 1.0, "Current": 2.0})
@@ -65,8 +66,7 @@ def record_text(r, d):
         y = [v for k, v in D.items() if not pd.isna(r[k]) and r[k] != "No"]
         return f"{name.capitalize()}: {', '.join(y) or 'none reported'}. "
 
-    sex = "Sex not recorded" if pd.isna(r.gender_concept_name) else r.gender_concept_name.capitalize()
-    s = f"{sex}, age {AGE_TEXT[r['age.splits']]}. " + yes_no(CONDITIONS, "conditions") + yes_no(SYMPTOMS, "symptoms")
+    s = f"Age {AGE_TEXT[r['age.splits']]}. " + yes_no(CONDITIONS, "conditions") + yes_no(SYMPTOMS, "symptoms")
     if pd.isna(r.smoking_status_v): miss.append("smoking")
     else: s += f"Smoking: {r.smoking_status_v.lower()}. "
     if pd.isna(r.days_prior_sx): miss.append("days of symptoms")
