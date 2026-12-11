@@ -10,15 +10,20 @@ We fine-tune a text-only LLM (Qwen2.5-3B-Instruct) and a vision–language model
 
 | Model | Inputs | AUROC (95% CI) |
 |---|---|---|
-| XGBoost (nested tuning) | record | **0.908** (0.885–0.931) |
-| Fine-tuned LLM | record | 0.901 (0.880–0.922) |
-| Fine-tuned VLM | record | 0.854 (0.826–0.883) |
-| Fine-tuned VLM | chest X-ray only | 0.705 (0.654–0.754) |
-| Fine-tuned VLM | record + chest X-ray | 0.851 (0.821–0.882) |
-| Stacked: XGBoost + LLM + VLMs | — | **0.917** (0.896–0.936) |
+| XGBoost (nested tuning) | record | 0.854 (0.819–0.887) |
+| Fine-tuned LLM | record | **0.861** (0.830–0.889) |
+| Fine-tuned VLM | record | 0.837 (0.803–0.868) |
+| Fine-tuned VLM | chest X-ray only | 0.705 (0.658–0.752) |
+| Fine-tuned VLM | record + chest X-ray | 0.840 (0.807–0.870) |
+| Stacked: XGBoost + LLM + VLMs | — | **0.870** (0.838–0.898) |
 
-* The VLM learns real signal from the X-ray (0.705 from the image alone, up from 0.618 untrained), **but adding the X-ray to the record does not help** (ΔAUROC −0.003, 95% CI −0.012 to +0.006).
-* XGBoost is the best single model; the fine-tuned LLM is close, and stacking the two gives a small gain (+0.010, 95% CI 0.001 to 0.020).
+* The VLM learns real signal from the X-ray (0.705 from the image alone), **but once fine-tuned, adding the X-ray to the record does not help** (ΔAUROC +0.003, 95% CI −0.005 to +0.011).
+* The fine-tuned LLM matches XGBoost, and **combining them helps** (+0.017, 95% CI 0.003 to 0.030). Reviewing the highest-risk 30% of admissions captures 81% of deaths with the combination and 75% with XGBoost.
+* Decision curves, capacity-constrained triage, calibration and subgroup results are produced by `src/08_decision_analysis.py`.
+
+## Known data artifact: sex is not used
+
+In the public COVID-19-NY-SBU clinical file, sex is blank for 22 patients, and 21 of them are all of the patients aged 18–59 who died (21 of 21). This looks like a de-identification step, but it means that "sex missing" reveals the outcome. Models given sex (or the text "Sex not recorded") learn this shortcut, which inflated the AUROC of every model by about 0.05 in our first analysis. Sex is therefore excluded from all predictors and from the text records (40 admission variables), and every model that reads the record was retrained (`kaggle/rerun_nosex.py`). Anyone using this dataset for outcome prediction should check for the same artifact.
 
 ## How it works
 
@@ -27,12 +32,14 @@ We fine-tune a text-only LLM (Qwen2.5-3B-Instruct) and a vision–language model
 | 1 | Pick the earliest AP/PA chest film within ±1 day of admission for each inpatient | `src/00_idc_index.py`, `src/01_build_manifest.py`, `notebooks/01_admission_xrays.ipynb` |
 | 2 | Train a U-Net (ResNet34 encoder) for lung segmentation on COVID-QU-Ex; crop each film to the chest | `notebooks/02_unet_lung_segmentation.ipynb`, `notebooks/03_chest_crops.ipynb` |
 | 3 | Review films of ventilated patients and exclude those already showing an endotracheal tube (33 patients) | `notebooks/04_support_device_review.ipynb` |
-| 4 | Write each admission record (41 variables) as a short paragraph; find 3 similar patients from other folds | `src/features.py`, `src/02_build_records.py` |
+| 4 | Write each admission record (40 variables, sex excluded) as a short paragraph; find 3 similar patients from other folds | `src/features.py`, `src/02_build_records.py` |
 | 5 | Zero-shot LLM and VLM, with and without retrieved similar patients | `notebooks/05_zero_shot.ipynb` |
 | 6 | QLoRA fine-tuning of the LLM (5 folds) | `notebooks/06_finetune_llm_qlora.ipynb` |
 | 7 | QLoRA fine-tuning of the VLM: record, X-ray, record + X-ray (5 folds); untrained full-X-ray comparison | `notebooks/08_finetune_vlm_qlora_kaggle.ipynb` (used for the paper) or `notebooks/07_finetune_vlm_qlora_colab.ipynb` |
 | 8 | Logistic regression, random forest and nested-tuned XGBoost | `src/03_baselines.py` |
+| 8b | Re-run of every model that reads the record, without sex (Kaggle, 2 × T4) | `kaggle/rerun_nosex.py` |
 | 9 | Results, image ablation and stacked combinations with bootstrap CIs | `src/04_combine_models.py` |
+| 9b | Decision curves, triage capacity, calibration slope, subgroups | `src/08_decision_analysis.py` |
 | 10 | Table 1 and figures | `src/05_table1.py`, `src/06_result_figures.py`, `src/07_procedure_figures.py` |
 
 ![Image preprocessing](figures/fig_preprocess.png)

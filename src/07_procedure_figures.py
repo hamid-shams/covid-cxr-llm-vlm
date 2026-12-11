@@ -44,7 +44,7 @@ fig, ax = canvas(11, 5.6)
 box(ax, 0.20, 3.30, 2.20, 2.00, "1  Data", "COVID-19-NY-SBU\n(TCIA / NCI IDC)\n1,384 patients\nclinical data + imaging", NAVY)
 box(ax, 0.20, 0.30, 2.20, 2.50, "2  Cohort", "Admitted adults\nearliest AP/PA chest film\nwithin ±1 day of admission\nsupport-device films excluded\n\nn = 925  (153 deaths, 16.5%)", NAVY)
 arrow(ax, (1.30, 3.30), (1.30, 2.80))
-box(ax, 2.95, 3.30, 2.25, 2.00, "3a  Admission record", "41 variables: demographics,\ncomorbidities, symptoms,\nfirst vital signs and labs\n→ short plain-text paragraph", TEAL)
+box(ax, 2.95, 3.30, 2.25, 2.00, "3a  Admission record", "40 variables: age group,\ncomorbidities, symptoms,\nfirst vital signs and labs\n→ short plain-text paragraph", TEAL)
 box(ax, 2.95, 0.30, 2.25, 2.50, "3b  Chest radiograph", "U-Net (ResNet34) lung\nsegmentation, trained\non COVID-QU-Ex\n\n→ chest crop, flat lower edge\n→ 448 × 448 pixels", TEAL)
 # cohort -> record and radiograph
 line(ax, [2.40, 2.68], [1.55, 1.55]); line(ax, [2.68, 2.68], [1.55, 4.30])
@@ -88,7 +88,7 @@ img_ax = fig.add_axes([0.45 / 11, 2.80 / 5.2, 1.35 / 11, 1.35 / 5.2]); img_ax.im
 [s.set_edgecolor("#999999") for s in img_ax.spines.values()]
 ax.text(2.00, 4.05, "\"The image is this patient's\nchest X-ray from admission.\"", fontsize=8.2, style="italic", va="top", color="#333333")
 ax.text(2.00, 3.30, "(image runs only)", fontsize=7.5, color=GREY, va="top")
-ax.text(0.45, 2.50, "Current patient at admission: Male,\nage 18–59. Symptoms: cough, fever …\nOxygen saturation 94%, respiratory\nrate 18/min, lymphocytes 0.66 K/µL,\nCRP 11.7 mg/dL, ferritin 2082 ng/mL …\n\nWill the current patient die in the\nhospital? Answer Yes or No.",
+ax.text(0.45, 2.50, "Current patient at admission:\nAge 18–59. Symptoms: cough, fever …\nOxygen saturation 94%, respiratory\nrate 18/min, lymphocytes 0.66 K/µL,\nCRP 11.7 mg/dL, ferritin 2082 ng/mL …\n\nWill the current patient die in the\nhospital? Answer Yes or No.",
         fontsize=7.6, va="top", family="DejaVu Sans Mono", color="#222222", linespacing=1.4)
 # model block
 ax.add_patch(FancyBboxPatch((4.60, 0.80), 2.70, 3.60, boxstyle="round,pad=0,rounding_size=0.10", fc=LIGHT[PURPLE], ec=PURPLE, lw=1.5))
