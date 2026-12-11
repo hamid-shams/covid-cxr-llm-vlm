@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Does the chest radiograph add value to the admission record? Fine-tuned language and vision-language models versus gradient boosting for predicting in-hospital mortality in COVID-19"
+authors:
+  - family-names: Shamszare
+    given-names: Hamid
+    affiliation: "Department of Industrial and Management Systems Engineering, West Virginia University"
+date-released: 2026-12-10
+license: MIT

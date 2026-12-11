@@ -1,0 +1,23 @@
+# CPU analysis (src/)
+numpy
+pandas
+scikit-learn
+xgboost
+matplotlib
+pillow
+idc-index
+
+# GPU notebooks (installed inside each notebook as well)
+torch
+transformers>=4.57
+accelerate
+peft
+bitsandbytes
+segmentation-models-pytorch
+opencv-python-headless
+pydicom
+pylibjpeg
+pylibjpeg-libjpeg
+pylibjpeg-openjpeg
+kagglehub
+tqdm

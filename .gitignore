@@ -1,0 +1,16 @@
+# made when rerunning the image steps
+data/*.pkl
+data/manifest.csv
+*.dcm
+png*/
+mask*/
+
+# model weights and checkpoints
+lora_*/
+*.pt
+*.safetensors
+
+# python / notebooks
+__pycache__/
+.ipynb_checkpoints/
+.env

@@ -1,0 +1,46 @@
+== Text records (data/records.csv)
+saved /tmp/clean/data/records.csv | 41 predictors
+== Conventional baselines (pred/baselines.csv)
+LogReg tuned         AUROC 0.887 (0.861-0.911)  Brier 0.090
+RandomForest         AUROC 0.894 (0.867-0.918)  Brier 0.091
+XGB tuned (nested)   AUROC 0.908 (0.886-0.930)  Brier 0.086
+== Model results and combinations
+Single models (raw scores):
+  XGB              AUROC 0.908 (0.885-0.929)
+  LLM              AUROC 0.901 (0.880-0.922)
+  VLM record       AUROC 0.854 (0.825-0.881)
+  VLM CXR          AUROC 0.705 (0.658-0.752)
+  VLM record+CXR   AUROC 0.851 (0.821-0.879)
+  Adding the CXR to the VLM: dAUROC -0.003 (-0.013 to +0.006)
+Recalibrated and stacked (out-of-fold):
+                            model  AUROC    lo    hi  Brier  dAUROC_vs_XGB   d_lo  d_hi
+                   XGBoost alone  0.906 0.883 0.928  0.085          0.000  0.000 0.000
+                       LLM alone  0.900 0.879 0.921  0.090         -0.006 -0.024 0.010
+                       XGB + LLM  0.914 0.893 0.934  0.084          0.008 -0.000 0.015
+                XGB + VLM record  0.906 0.883 0.928  0.086         -0.000 -0.001 0.001
+                   XGB + VLM CXR  0.907 0.883 0.930  0.085          0.001 -0.005 0.006
+             XGB + LLM + VLM CXR  0.914 0.893 0.934  0.083          0.007 -0.001 0.015
+XGB + LLM + VLM record + VLM CXR  0.917 0.896 0.936  0.082          0.010  0.001 0.020
+== Table 1
+['Patients, n', '925', '153', '772']
+['Age 18–59 y', '427 (46%)', '21 (14%)', '406 (53%)']
+['Age 60–74 y', '271 (29%)', '56 (37%)', '215 (28%)']
+['Age 75–90 y', '227 (25%)', '76 (50%)', '151 (20%)']
+['Male sex', '528 (58%)', '81 (61%)', '447 (58%)']
+['Hypertension', '396 (50%)', '95 (73%)', '301 (46%)']
+['Diabetes', '227 (29%)', '48 (36%)', '179 (27%)']
+['Coronary artery disease', '132 (17%)', '44 (34%)', '88 (13%)']
+['Chronic kidney disease', '68 (9%)', '19 (15%)', '49 (7%)']
+['COPD', '58 (7%)', '20 (15%)', '38 (6%)']
+['Malignancy', '77 (10%)', '21 (16%)', '56 (9%)']
+['Heart failure', '61 (8%)', '28 (22%)', '33 (5%)']
+['Current or former smoker', '233 (31%)', '56 (47%)', '177 (27%)']
+['SpO2 < 90% at admission', '186 (20%)', '59 (39%)', '127 (16%)']
+['Respiratory rate > 24/min', '243 (26%)', '70 (46%)', '173 (22%)']
+['Lymphocytes < 1,000/µL', '428 (56%)', '81 (75%)', '347 (53%)']
+['ICU admission (hospital course)', '220 (24%)', '89 (58%)', '131 (17%)']
+['Mechanical ventilation (hospital course)', '173 (19%)', '79 (52%)', '94 (12%)']
+== Result figures (figures/)
+ok 0.9165989366385586
+== Procedure figures (figures/)
+Done
