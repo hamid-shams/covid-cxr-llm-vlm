@@ -1,0 +1,34 @@
+PatientID,sharpness_score,ever_ventilated,reason
+A086562,2.02,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A118468,2.2,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A137875,9.36,No,image quality: only film available was a sharpened (post-processed) copy that failed the image-style check
+A142433,1.96,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A151238,2.68,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A164683,2.36,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A222026,2.08,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A283837,9.04,No,image quality: only film available was a sharpened (post-processed) copy that failed the image-style check
+A293330,3.54,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A357644,2.29,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A413445,2.47,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A437957,1.61,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A462317,2.04,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A517635,2.06,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A522394,1.98,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A524254,1.88,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A554500,2.29,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A564461,1.78,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A619446,2.5,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A654492,8.18,Yes,image quality: only film available was a sharpened (post-processed) copy that failed the image-style check
+A703220,1.84,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A789646,2.12,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A823063,2.19,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A831693,2.43,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A847272,1.72,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A852114,2.18,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A853316,2.03,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A857849,2.56,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A867272,2.02,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A877538,1.83,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A919626,1.46,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A951599,1.95,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician
+A963786,2.12,Yes,endotracheal tube or other support device on the selected film: flagged by the AI-assisted screen of ever-ventilated patients and confirmed by a physician

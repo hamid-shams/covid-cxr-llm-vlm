@@ -1,4 +1,7 @@
-"""Table 1: cohort characteristics by outcome."""
+"""Table 1: cohort characteristics by outcome.
+
+Version 2: denominators are shown (n/N) whenever a variable is missing for some patients, and a row reports
+patients whose sex is not recorded (the de-identification artifact described in the README)."""
 import pandas as pd, json
 from paths import CLINICAL_CSV, COHORT, PRED
 d=pd.read_csv(CLINICAL_CSV)
@@ -7,11 +10,13 @@ G=[('All',m),('Died',m[m.died==1]),('Survived',m[m.died==0])]
 def f(cond,col):
     out=[]
     for _,g in G:
-        k=g[col].notna(); n=int(cond(g[col][k]).sum()); out.append(f"{n} ({100*n/max(k.sum(),1):.0f}%)")
+        k=g[col].notna(); n=int(cond(g[col][k]).sum()); N=int(k.sum())
+        out.append(f"{n} ({100*n/max(N,1):.0f}%)" if N==len(g) else f"{n}/{N} ({100*n/max(N,1):.0f}%)")
     return out
 rows=[["Patients, n"]+[str(len(g)) for _,g in G]]
 for lab,val in [("Age 18–59 y","[18,59]"),("Age 60–74 y","(59,74]"),("Age 75–90 y","(74,90]")]: rows.append([lab]+f(lambda s,v=val:s==v,'age.splits'))
-rows.append(["Male sex"]+f(lambda s:s=="MALE",'gender_concept_name'))
+rows.append(["Male sex (of patients with sex recorded)"]+f(lambda s:s=="MALE",'gender_concept_name'))
+rows.append(["Sex not recorded"]+[f"{int(g.gender_concept_name.isna().sum())} ({100*g.gender_concept_name.isna().mean():.0f}%)" for _,g in G])
 for lab,col in [("Hypertension","htn_v"),("Diabetes","dm_v"),("Coronary artery disease","cad_v"),("Chronic kidney disease","ckd_v"),("COPD","copd_v"),("Malignancy","malignancies_v")]:
     rows.append([lab]+f(lambda s:s=="Yes",col))
 rows.append(["Heart failure"]+f(lambda s:s.isin(["HFpEF","HFrEF"]),'hf_ef_v'))

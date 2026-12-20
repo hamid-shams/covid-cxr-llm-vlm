@@ -1,9 +1,10 @@
 == Text records (data/records.csv)
-saved /tmp/clean/data/records.csv | 40 predictors
+saved /home/claude/work/revised/repo_v2/data/records.csv | 40 predictors
+Age 18-59. Conditions: none reported. Symptoms: cough, shortness of breath, fever, diarrhea, nausea. Smoking: former. Days of symptoms: 8. First measurements: temperature 37.1 C, oxygen saturation 94%, respiratory rate 18/min, heart rate 88/min, systolic blood pressure 117 mmHg, BMI 33.06, white cells 8.11 K/uL, neutrophils 6.98 K/uL, lymphocytes 0.66 K/uL, CRP 11.7 mg/dL, procalcitonin 0.49 ng/mL, ferritin 2082 ng/mL, D-dimer 283 ng/mL, troponin T 0.01 ng/mL, NT-proBNP 50 pg/mL, lactate 1.2 mmol/L, creatinine 1.17 mg/dL, urea nitrogen 13 mg/dL, sodium 127 mmol/L, potassium 4.1 mmol/L, bicarbonate 22 mmol/L, glucose 130 mg/dL, AST 117 U/L, ALT 90 U/L.
 == Conventional baselines (pred/baselines.csv)
-LogReg tuned         AUROC 0.850 (0.815-0.881)  Brier 0.102
-RandomForest         AUROC 0.853 (0.822-0.885)  Brier 0.102
-XGB tuned (nested)   AUROC 0.854 (0.819-0.887)  Brier 0.098
+LogReg tuned         AUROC 0.850 (0.816-0.880)  Brier 0.102
+RandomForest         AUROC 0.853 (0.821-0.883)  Brier 0.102
+XGB tuned (nested)   AUROC 0.854 (0.819-0.886)  Brier 0.098
 == Model results and combinations
 Single models (raw scores):
   XGB              AUROC 0.854 (0.819-0.886)
@@ -12,74 +13,189 @@ Single models (raw scores):
   VLM CXR          AUROC 0.705 (0.658-0.752)
   VLM record+CXR   AUROC 0.840 (0.807-0.870)
   Adding the CXR to the VLM: dAUROC +0.003 (-0.005 to +0.011)
+
 Recalibrated and stacked (out-of-fold):
-                            model  AUROC    lo    hi  Brier  dAUROC_vs_XGB   d_lo  d_hi
-                   XGBoost alone  0.853 0.818 0.885  0.098          0.000  0.000 0.000
-                       LLM alone  0.860 0.829 0.888  0.099          0.007 -0.015 0.026
-                       XGB + LLM  0.867 0.835 0.895  0.096          0.014  0.003 0.025
-                XGB + VLM record  0.857 0.823 0.887  0.098          0.004 -0.003 0.012
-                   XGB + VLM CXR  0.857 0.822 0.889  0.097          0.004 -0.005 0.013
-             XGB + LLM + VLM CXR  0.871 0.839 0.898  0.095          0.017  0.004 0.030
-XGB + LLM + VLM record + VLM CXR  0.870 0.838 0.898  0.094          0.017  0.003 0.030
+                            model  AUROC    lo    hi  Brier  cal_intercept  cal_slope  dAUROC_vs_XGB   d_lo  d_hi
+                   XGBoost alone  0.853 0.818 0.885  0.098         -0.002      0.997          0.000  0.000 0.000
+                       LLM alone  0.860 0.829 0.888  0.099         -0.006      0.987          0.007 -0.015 0.026
+                       XGB + LLM  0.867 0.835 0.895  0.096         -0.004      0.989          0.014  0.003 0.025
+                XGB + VLM record  0.857 0.823 0.887  0.098         -0.008      0.987          0.004 -0.003 0.012
+                   XGB + VLM CXR  0.857 0.822 0.889  0.097          0.003      0.985          0.004 -0.005 0.013
+             XGB + LLM + VLM CXR  0.871 0.839 0.898  0.095          0.003      0.979          0.017  0.004 0.030
+XGB + LLM + VLM record + VLM CXR  0.870 0.838 0.898  0.094         -0.001      0.976          0.017  0.003 0.030
+
+Ensemble comparisons (paired bootstrap, 2,000 resamples):
+             method                         model      compared_with  AUROC_or_difference      lo     hi
+           stacked                        A: XGB                                  0.8532  0.8181 0.8849
+           stacked                    B: XGB+LLM                                  0.8673  0.8352 0.8949
+           stacked            C: XGB+LLM+VLM CXR                                  0.8707  0.8388 0.8983
+           stacked D: XGB+LLM+VLM record+VLM CXR                                  0.8699  0.8379 0.8982
+           stacked                    B: XGB+LLM             A: XGB               0.0141  0.0027 0.0248
+           stacked            C: XGB+LLM+VLM CXR         B: XGB+LLM               0.0034 -0.0038 0.0108
+           stacked D: XGB+LLM+VLM record+VLM CXR         B: XGB+LLM               0.0026 -0.0052 0.0108
+           stacked D: XGB+LLM+VLM record+VLM CXR C: XGB+LLM+VLM CXR              -0.0008 -0.0036 0.0020
+           stacked            C: XGB+LLM+VLM CXR             A: XGB               0.0175  0.0040 0.0300
+           stacked D: XGB+LLM+VLM record+VLM CXR             A: XGB               0.0167  0.0027 0.0296
+label-free average                        A: XGB                                  0.8541  0.8190 0.8861
+label-free average                    B: XGB+LLM                                  0.8693  0.8372 0.8970
+label-free average            C: XGB+LLM+VLM CXR                                  0.8668  0.8341 0.8957
+label-free average D: XGB+LLM+VLM record+VLM CXR                                  0.8691  0.8379 0.8964
+label-free average                    B: XGB+LLM             A: XGB               0.0153  0.0061 0.0243
+label-free average            C: XGB+LLM+VLM CXR         B: XGB+LLM              -0.0025 -0.0151 0.0102
+label-free average D: XGB+LLM+VLM record+VLM CXR         B: XGB+LLM              -0.0002 -0.0114 0.0104
+label-free average D: XGB+LLM+VLM record+VLM CXR C: XGB+LLM+VLM CXR               0.0023 -0.0041 0.0087
+label-free average            C: XGB+LLM+VLM CXR             A: XGB               0.0127 -0.0040 0.0286
+label-free average D: XGB+LLM+VLM record+VLM CXR             A: XGB               0.0150 -0.0008 0.0301
+
+Adding the chest X-ray to the VLM:
+    setting  AUROC_record  AUROC_record_CXR  dAUROC      lo     hi
+ zero-shot        0.7150            0.7546  0.0396  0.0163 0.0647
+fine-tuned        0.8371            0.8400  0.0029 -0.0045 0.0109
+
+Table 2:
+      stage               model                            inputs  AUROC    lo    hi  Brier
+ zero-shot                 LLM                            Record  0.765 0.724 0.803    NaN
+ zero-shot                 LLM       Record + 3 similar patients  0.752 0.710 0.792    NaN
+ zero-shot                 VLM                            Record  0.715 0.666 0.758    NaN
+ zero-shot                 VLM                      Record + CXR  0.755 0.713 0.795    NaN
+ zero-shot                 VLM Record + CXR + 3 similar patients  0.696 0.647 0.745    NaN
+ zero-shot                 VLM                CXR only (cropped)  0.618 0.564 0.670    NaN
+fine-tuned                 LLM                            Record  0.861 0.830 0.889  0.103
+fine-tuned                 VLM                            Record  0.837 0.803 0.868  0.105
+fine-tuned                 VLM                          CXR only  0.705 0.658 0.752  0.125
+fine-tuned                 VLM                      Record + CXR  0.840 0.807 0.870  0.107
+  baseline Logistic regression                   Record features  0.850 0.816 0.880  0.102
+  baseline       Random forest                   Record features  0.853 0.821 0.883  0.102
+  baseline             XGBoost                   Record features  0.854 0.819 0.886  0.098
 == Clinical utility, calibration, subgroups
-Top 10%: Stacked ensemble vs XGBoost: dSensitivity -0.020 (-0.052 to +0.038)
-Top 10%: Fine-tuned VLM (record + X-ray) vs Fine-tuned VLM (record): dSensitivity -0.013 (-0.057 to +0.020)
-Top 20%: Stacked ensemble vs XGBoost: dSensitivity +0.013 (-0.039 to +0.074)
-Top 20%: Fine-tuned VLM (record + X-ray) vs Fine-tuned VLM (record): dSensitivity +0.000 (-0.031 to +0.047)
-Top 30%: Stacked ensemble vs XGBoost: dSensitivity +0.059 (+0.000 to +0.106)
-Top 30%: Fine-tuned VLM (record + X-ray) vs Fine-tuned VLM (record): dSensitivity +0.007 (-0.027 to +0.056)
+Paired differences in deaths flagged:
+ capacity                           model           compared_with  extra_deaths_flagged    lo   hi
+ Top 10%                   XGBoost + LLM                 XGBoost                     2  -3.9  6.7
+ Top 10%             Four-model ensemble                 XGBoost                    -3  -7.9  5.6
+ Top 10%             Four-model ensemble           XGBoost + LLM                    -5  -9.2  4.0
+ Top 10%            Three-model ensemble           XGBoost + LLM                    -4  -9.0  3.1
+ Top 10%            Three-model ensemble                 XGBoost                    -2  -7.8  4.8
+ Top 10%                  Fine-tuned LLM                 XGBoost                    -4 -12.6  3.4
+ Top 10% Fine-tuned VLM (record + X-ray)                 XGBoost                    -7 -15.8  2.1
+ Top 10% Fine-tuned VLM (record + X-ray) Fine-tuned VLM (record)                    -2  -8.4  3.5
+ Top 20%                   XGBoost + LLM                 XGBoost                     1  -7.8  7.7
+ Top 20%             Four-model ensemble                 XGBoost                     2  -5.9 11.3
+ Top 20%             Four-model ensemble           XGBoost + LLM                     1  -4.3  8.9
+ Top 20%            Three-model ensemble           XGBoost + LLM                     2  -3.9  8.5
+ Top 20%            Three-model ensemble                 XGBoost                     3  -6.1 11.5
+ Top 20%                  Fine-tuned LLM                 XGBoost                    -2 -12.2  7.1
+ Top 20% Fine-tuned VLM (record + X-ray)                 XGBoost                    -5 -15.6  4.8
+ Top 20% Fine-tuned VLM (record + X-ray) Fine-tuned VLM (record)                     0  -4.5  7.1
+ Top 30%                   XGBoost + LLM                 XGBoost                     4  -4.3 11.2
+ Top 30%             Four-model ensemble                 XGBoost                     9   0.0 16.0
+ Top 30%             Four-model ensemble           XGBoost + LLM                     5  -1.8 10.9
+ Top 30%            Three-model ensemble           XGBoost + LLM                     3  -2.8  9.8
+ Top 30%            Three-model ensemble                 XGBoost                     7  -0.9 14.9
+ Top 30%                  Fine-tuned LLM                 XGBoost                    -1 -10.2  8.6
+ Top 30% Fine-tuned VLM (record + X-ray)                 XGBoost                    -3 -12.2  6.0
+ Top 30% Fine-tuned VLM (record + X-ray) Fine-tuned VLM (record)                     1  -4.1  8.7
+
 Capacity-constrained triage:
  capacity                           model  flagged  deaths_flagged  deaths  sensitivity  sens_lo  sens_hi   PPV
- Top 10%                         XGBoost       92              62     153        0.405    0.344    0.469 0.674
- Top 10%                  Fine-tuned LLM       92              58     153        0.379    0.314    0.439 0.630
- Top 10%         Fine-tuned VLM (record)       92              57     153        0.373    0.321    0.441 0.620
- Top 10% Fine-tuned VLM (record + X-ray)       92              55     153        0.359    0.303    0.423 0.598
- Top 10%                Stacked ensemble       92              59     153        0.386    0.339    0.458 0.641
- Top 20%                         XGBoost      185              95     153        0.621    0.558    0.691 0.514
- Top 20%                  Fine-tuned LLM      185              93     153        0.608    0.543    0.683 0.503
- Top 20%         Fine-tuned VLM (record)      186              90     153        0.588    0.516    0.651 0.484
- Top 20% Fine-tuned VLM (record + X-ray)      185              90     153        0.588    0.521    0.667 0.486
- Top 20%                Stacked ensemble      185              97     153        0.634    0.576    0.713 0.524
- Top 30%                         XGBoost      278             115     153        0.752    0.696    0.826 0.414
- Top 30%                  Fine-tuned LLM      279             114     153        0.745    0.691    0.818 0.409
- Top 30%         Fine-tuned VLM (record)      278             111     153        0.725    0.660    0.792 0.399
- Top 30% Fine-tuned VLM (record + X-ray)      278             112     153        0.732    0.676    0.806 0.403
- Top 30%                Stacked ensemble      278             124     153        0.810    0.751    0.873 0.446
+ Top 10%                         XGBoost       92              62     153        0.405    0.343    0.466 0.674
+ Top 10%                  Fine-tuned LLM       92              58     153        0.379    0.314    0.437 0.630
+ Top 10%         Fine-tuned VLM (record)       92              57     153        0.373    0.320    0.436 0.620
+ Top 10% Fine-tuned VLM (record + X-ray)       92              55     153        0.359    0.301    0.421 0.598
+ Top 10%                   XGBoost + LLM       92              64     153        0.418    0.349    0.477 0.696
+ Top 10%            Three-model ensemble       92              60     153        0.392    0.337    0.454 0.652
+ Top 10%             Four-model ensemble       92              59     153        0.386    0.339    0.456 0.641
+ Top 20%                         XGBoost      185              95     153        0.621    0.558    0.690 0.514
+ Top 20%                  Fine-tuned LLM      185              93     153        0.608    0.542    0.679 0.503
+ Top 20%         Fine-tuned VLM (record)      185              90     153        0.588    0.516    0.650 0.486
+ Top 20% Fine-tuned VLM (record + X-ray)      185              90     153        0.588    0.519    0.665 0.486
+ Top 20%                   XGBoost + LLM      185              96     153        0.627    0.556    0.697 0.519
+ Top 20%            Three-model ensemble      185              98     153        0.641    0.576    0.718 0.530
+ Top 20%             Four-model ensemble      185              97     153        0.634    0.576    0.711 0.524
+ Top 30%                         XGBoost      278             115     153        0.752    0.695    0.826 0.414
+ Top 30%                  Fine-tuned LLM      278             114     153        0.745    0.690    0.818 0.410
+ Top 30%         Fine-tuned VLM (record)      278             111     153        0.725    0.658    0.792 0.399
+ Top 30% Fine-tuned VLM (record + X-ray)      278             112     153        0.732    0.675    0.806 0.403
+ Top 30%                   XGBoost + LLM      278             119     153        0.778    0.720    0.844 0.428
+ Top 30%            Three-model ensemble      278             122     153        0.797    0.742    0.865 0.439
+ Top 30%             Four-model ensemble      278             124     153        0.810    0.750    0.873 0.446
+
 Calibration (intercept, slope):
   XGBoost                          intercept -0.002  slope 0.997
   Fine-tuned LLM                   intercept -0.006  slope 0.987
   Fine-tuned VLM (record)          intercept -0.005  slope 0.989
   Fine-tuned VLM (record + X-ray)  intercept -0.005  slope 0.990
-  Stacked ensemble                 intercept -0.001  slope 0.976
-Net benefit at 0.10: XGBoost 0.115, Fine-tuned LLM 0.113, Fine-tuned VLM (record) 0.108, Fine-tuned VLM (record + X-ray) 0.109, Stacked ensemble 0.115
-Net benefit at 0.20: XGBoost 0.082, Fine-tuned LLM 0.083, Fine-tuned VLM (record) 0.074, Fine-tuned VLM (record + X-ray) 0.075, Stacked ensemble 0.091
-Net benefit at 0.30: XGBoost 0.064, Fine-tuned LLM 0.060, Fine-tuned VLM (record) 0.054, Fine-tuned VLM (record + X-ray) 0.052, Stacked ensemble 0.067
+  XGBoost + LLM                    intercept -0.004  slope 0.989
+  Three-model ensemble             intercept +0.003  slope 0.979
+  Four-model ensemble              intercept -0.001  slope 0.976
+Net benefit at 0.10: XGBoost 0.115, Fine-tuned LLM 0.113, Fine-tuned VLM (record) 0.108, Fine-tuned VLM (record + X-ray) 0.109, XGBoost + LLM 0.118, Three-model ensemble 0.114, Four-model ensemble 0.115
+Net benefit at 0.20: XGBoost 0.082, Fine-tuned LLM 0.083, Fine-tuned VLM (record) 0.074, Fine-tuned VLM (record + X-ray) 0.075, XGBoost + LLM 0.090, Three-model ensemble 0.092, Four-model ensemble 0.091
+Net benefit at 0.30: XGBoost 0.064, Fine-tuned LLM 0.060, Fine-tuned VLM (record) 0.054, Fine-tuned VLM (record + X-ray) 0.052, XGBoost + LLM 0.061, Three-model ensemble 0.064, Four-model ensemble 0.067
+Net benefit, Fine-tuned VLM (record + X-ray) minus Fine-tuned VLM (record): higher at 31/59 thresholds, mean -0.0006, range -0.0127 to +0.0059
+Net benefit, Four-model ensemble minus XGBoost + LLM: higher at 38/59 thresholds, mean +0.0011, range -0.0107 to +0.0085
+Net benefit, Three-model ensemble minus XGBoost + LLM: higher at 40/59 thresholds, mean +0.0011, range -0.0085 to +0.0078
+Net benefit, XGBoost + LLM minus XGBoost: higher at 42/59 thresholds, mean +0.0020, range -0.0076 to +0.0124
+
 Subgroups:
-   subgroup   n  deaths  AUROC_XGBoost  AUROC_LLM  AUROC_ensemble  dAUROC_xray   d_lo  d_hi
- Age 18–59 427      21          0.805      0.863           0.865        0.025 -0.006 0.058
- Age 60–74 271      56          0.751      0.761           0.757        0.001 -0.021 0.025
- Age 75–90 227      76          0.825      0.811           0.849        0.003 -0.014 0.021
-      Male 528      81          0.869      0.869           0.874       -0.003 -0.013 0.008
-    Female 375      51          0.892      0.900           0.917        0.006 -0.003 0.017
-SpO2 < 90% 186      59          0.852      0.833           0.860        0.004 -0.010 0.019
-SpO2 ≥ 90% 737      94          0.836      0.852           0.858        0.002 -0.008 0.013
+   subgroup   n  deaths  XGBoost_AUROC  XGBoost_lo  XGBoost_hi  LLM_AUROC  LLM_lo  LLM_hi  XGB_LLM_AUROC  XGB_LLM_lo  XGB_LLM_hi  Ensemble4_AUROC  Ensemble4_lo  Ensemble4_hi  dAUROC_xray   d_lo  d_hi
+ Age 18–59 427      21          0.805       0.679       0.916      0.863   0.778   0.936          0.850       0.751       0.935            0.865         0.769         0.945        0.025 -0.006 0.059
+ Age 60–74 271      56          0.751       0.676       0.822      0.761   0.694   0.828          0.765       0.697       0.835            0.757         0.687         0.827        0.001 -0.021 0.025
+ Age 75–90 227      76          0.825       0.765       0.879      0.811   0.750   0.868          0.835       0.779       0.888            0.849         0.795         0.898        0.003 -0.016 0.021
+      Male 528      81          0.869       0.825       0.909      0.869   0.833   0.906          0.881       0.844       0.916            0.874         0.835         0.912       -0.003 -0.014 0.007
+    Female 375      51          0.892       0.847       0.931      0.900   0.862   0.936          0.907       0.870       0.941            0.917         0.876         0.950        0.006 -0.004 0.018
+SpO2 < 90% 186      59          0.852       0.788       0.911      0.833   0.771   0.888          0.852       0.793       0.905            0.860         0.801         0.912        0.004 -0.010 0.019
+SpO2 ≥ 90% 737      94          0.836       0.788       0.878      0.852   0.814   0.888          0.857       0.817       0.894            0.858         0.816         0.896        0.002 -0.008 0.013
+== Sensitivity analyses (post hoc)
+Full clinical file: sex missing 32 (deaths 30); deaths aged 18-59 30, of whom sex missing 30
+Analysis cohort:   sex missing 22 (deaths 21); deaths aged 18-59 21
+Death rate when missing: sex 0.955 (n=22); highest among predictors missing for >= 5 patients: temperature 0.688 (n=16), neutrophils 0.281 (n=160), lymphocytes 0.281 (n=160)
+Missing sex vs outcome, AUROC 0.568; strongest missingness among the 40 predictors: nausea_v 0.586, diarrhea_v 0.575, neutrophils 0.573
+
+S2. With versus without sex:
+                                           model  AUROC_with_sex  AUROC_without_sex  difference    lo    hi  AUROC_18_59_with  AUROC_18_59_without
+                            Logistic regression           0.887              0.850       0.037 0.018 0.063             0.998                0.825
+                                  Random forest           0.894              0.853       0.041 0.022 0.065             0.999                0.824
+                                        XGBoost           0.908              0.854       0.054 0.034 0.080             0.999                0.803
+                                 LLM, zero-shot           0.791              0.765       0.026 0.015 0.039             0.892                0.739
+                          VLM record, zero-shot           0.737              0.715       0.022 0.013 0.031             0.811                0.704
+                                LLM, fine-tuned           0.901              0.861       0.040 0.024 0.058             0.999                0.863
+                         VLM record, fine-tuned           0.854              0.837       0.017 0.008 0.028             0.913                0.803
+                   VLM record + CXR, fine-tuned           0.851              0.840       0.011 0.000 0.023             0.914                0.828
+VLM CXR only, fine-tuned (never saw the record)           0.705              0.705       0.000 0.000 0.000             0.732                0.732
+
+Film day relative to the admission date: {np.int64(-1): np.int64(828), np.int64(0): np.int64(88), np.int64(1): np.int64(9)}
+S3. Excluding 9 films taken the day after admission (2 deaths):
+                              model  all_925  films_on_or_before_admission_day_916
+                           XGBoost   0.8538                                0.8576
+                   LLM, fine-tuned   0.8612                                0.8620
+                      VLM CXR only   0.7053                                0.7049
+                        VLM record   0.8371                                0.8359
+                  VLM record + CXR   0.8400                                0.8390
+Adding CXR to the VLM (difference)   0.0029                                0.0031
+   CXR difference, restricted cohort: 95% CI -0.0046 to +0.0108
+
+S4. Stacking design (CPU replica, LR + RF + XGB):
+                                stacking   AUROC      lo     hi
+non-nested (as in 04_combine_models.py)  0.8520     NaN    NaN
+                           fully nested  0.8536     NaN    NaN
+                             difference -0.0015 -0.0042 0.0011
 == Table 1
 ['Patients, n', '925', '153', '772']
 ['Age 18–59 y', '427 (46%)', '21 (14%)', '406 (53%)']
 ['Age 60–74 y', '271 (29%)', '56 (37%)', '215 (28%)']
 ['Age 75–90 y', '227 (25%)', '76 (50%)', '151 (20%)']
-['Male sex', '528 (58%)', '81 (61%)', '447 (58%)']
-['Hypertension', '396 (50%)', '95 (73%)', '301 (46%)']
-['Diabetes', '227 (29%)', '48 (36%)', '179 (27%)']
-['Coronary artery disease', '132 (17%)', '44 (34%)', '88 (13%)']
-['Chronic kidney disease', '68 (9%)', '19 (15%)', '49 (7%)']
-['COPD', '58 (7%)', '20 (15%)', '38 (6%)']
-['Malignancy', '77 (10%)', '21 (16%)', '56 (9%)']
-['Heart failure', '61 (8%)', '28 (22%)', '33 (5%)']
-['Current or former smoker', '233 (31%)', '56 (47%)', '177 (27%)']
-['SpO2 < 90% at admission', '186 (20%)', '59 (39%)', '127 (16%)']
-['Respiratory rate > 24/min', '243 (26%)', '70 (46%)', '173 (22%)']
-['Lymphocytes < 1,000/µL', '428 (56%)', '81 (75%)', '347 (53%)']
+['Male sex (of patients with sex recorded)', '528/903 (58%)', '81/132 (61%)', '447/771 (58%)']
+['Sex not recorded', '22 (2%)', '21 (14%)', '1 (0%)']
+['Hypertension', '396/791 (50%)', '95/131 (73%)', '301/660 (46%)']
+['Diabetes', '227/792 (29%)', '48/132 (36%)', '179/660 (27%)']
+['Coronary artery disease', '132/789 (17%)', '44/129 (34%)', '88/660 (13%)']
+['Chronic kidney disease', '68/790 (9%)', '19/130 (15%)', '49/660 (7%)']
+['COPD', '58/790 (7%)', '20/131 (15%)', '38/659 (6%)']
+['Malignancy', '77/780 (10%)', '21/131 (16%)', '56/649 (9%)']
+['Heart failure', '61/783 (8%)', '28/128 (22%)', '33/655 (5%)']
+['Current or former smoker', '233/763 (31%)', '56/119 (47%)', '177/644 (27%)']
+['SpO2 < 90% at admission', '186/923 (20%)', '59 (39%)', '127/770 (16%)']
+['Respiratory rate > 24/min', '243/924 (26%)', '70 (46%)', '173/771 (22%)']
+['Lymphocytes < 1,000/µL', '428/765 (56%)', '81/108 (75%)', '347/657 (53%)']
 ['ICU admission (hospital course)', '220 (24%)', '89 (58%)', '131 (17%)']
 ['Mechanical ventilation (hospital course)', '173 (19%)', '79 (52%)', '94 (12%)']
 == Result figures (figures/)

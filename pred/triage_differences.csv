@@ -1,0 +1,25 @@
+capacity,model,compared_with,extra_deaths_flagged,lo,hi
+Top 10%,XGBoost + LLM,XGBoost,2,-3.949028068705488,6.700729927007299
+Top 10%,Four-model ensemble,XGBoost,-3,-7.8976881720430105,5.564143994691436
+Top 10%,Four-model ensemble,XGBoost + LLM,-5,-9.241610738255034,4.026982398048096
+Top 10%,Three-model ensemble,XGBoost + LLM,-4,-9.0,3.144377657061877
+Top 10%,Three-model ensemble,XGBoost,-2,-7.796178343949045,4.752295225155276
+Top 10%,Fine-tuned LLM,XGBoost,-4,-12.575342465753424,3.4418956285112157
+Top 10%,Fine-tuned VLM (record + X-ray),XGBoost,-7,-15.750892857142857,2.067919194704907
+Top 10%,Fine-tuned VLM (record + X-ray),Fine-tuned VLM (record),-2,-8.441541146604612,3.4586150121065318
+Top 20%,XGBoost + LLM,XGBoost,1,-7.7617522846856835,7.705035971223022
+Top 20%,Four-model ensemble,XGBoost,2,-5.885564516129032,11.296252796420577
+Top 20%,Four-model ensemble,XGBoost + LLM,1,-4.3113983903420525,8.943019480519473
+Top 20%,Three-model ensemble,XGBoost + LLM,2,-3.898713865752083,8.5
+Top 20%,Three-model ensemble,XGBoost,3,-6.1210268456375845,11.547169811320755
+Top 20%,Fine-tuned LLM,XGBoost,-2,-12.16002823711047,7.094694225993367
+Top 20%,Fine-tuned VLM (record + X-ray),XGBoost,-5,-15.592853893149618,4.78276305379746
+Top 20%,Fine-tuned VLM (record + X-ray),Fine-tuned VLM (record),0,-4.5,7.093897350993371
+Top 30%,XGBoost + LLM,XGBoost,4,-4.282012987012987,11.19762645277458
+Top 30%,Four-model ensemble,XGBoost,9,0.0,16.00122377622377
+Top 30%,Four-model ensemble,XGBoost + LLM,5,-1.8111929986181483,10.930357142857131
+Top 30%,Three-model ensemble,XGBoost + LLM,3,-2.782242239467849,9.766608510638292
+Top 30%,Three-model ensemble,XGBoost,7,-0.9170212370290476,14.903203199239782
+Top 30%,Fine-tuned LLM,XGBoost,-1,-10.2,8.606250000000001
+Top 30%,Fine-tuned VLM (record + X-ray),XGBoost,-3,-12.159858191765046,6.039473684210526
+Top 30%,Fine-tuned VLM (record + X-ray),Fine-tuned VLM (record),1,-4.052980132450331,8.680851063829786

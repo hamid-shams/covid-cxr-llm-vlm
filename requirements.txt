@@ -1,13 +1,13 @@
-# CPU analysis (src/)
-numpy
-pandas
-scikit-learn
-xgboost
-matplotlib
-pillow
-idc-index
+# CPU analysis (src/): versions used for the paper (Python 3.13)
+numpy==2.5.3
+pandas==3.0.5
+scikit-learn==1.9.1
+xgboost==3.4.1
+matplotlib==3.11.2
+pillow==13.0.0
+idc-index==0.13.5
 
-# GPU notebooks (installed inside each notebook as well)
+# GPU notebooks (installed inside each notebook as well; run on Kaggle/Colab T4 in December 2026)
 torch
 transformers>=4.57
 accelerate

@@ -1,4 +1,4 @@
-"""Admission predictors (41 variables) and the plain-text record given to the language models.
+"""Admission predictors (40 variables; sex is excluded, see README) and the plain-text record given to the language models.
 
 Only information available at admission is used. Hospital-course variables (ICU, ventilation,
 length of stay, in-hospital complications) are never used as predictors.

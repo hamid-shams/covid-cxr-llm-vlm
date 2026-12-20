@@ -42,10 +42,10 @@ def canvas(w, h):
 # ---------- Figure 1: study pipeline (units are inches) ----------
 fig, ax = canvas(11, 5.6)
 box(ax, 0.20, 3.30, 2.20, 2.00, "1  Data", "COVID-19-NY-SBU\n(TCIA / NCI IDC)\n1,384 patients\nclinical data + imaging", NAVY)
-box(ax, 0.20, 0.30, 2.20, 2.50, "2  Cohort", "Admitted adults\nearliest AP/PA chest film\nwithin ±1 day of admission\nsupport-device films excluded\n\nn = 925  (153 deaths, 16.5%)", NAVY)
+box(ax, 0.20, 0.30, 2.20, 2.50, "2  Cohort", "1,384 → 1,025 inpatients\n→ 958 with AP/PA film ±1 day\n→ 955 (−3: image quality)\n→ 203 ever ventilated screened\n→ 925 (−30: support device,\n   physician-confirmed)\nn = 925  (153 deaths, 16.5%)", NAVY)
 arrow(ax, (1.30, 3.30), (1.30, 2.80))
 box(ax, 2.95, 3.30, 2.25, 2.00, "3a  Admission record", "40 variables: age group,\ncomorbidities, symptoms,\nfirst vital signs and labs\n→ short plain-text paragraph", TEAL)
-box(ax, 2.95, 0.30, 2.25, 2.50, "3b  Chest radiograph", "U-Net (ResNet34) lung\nsegmentation, trained\non COVID-QU-Ex\n\n→ chest crop, flat lower edge\n→ 448 × 448 pixels", TEAL)
+box(ax, 2.95, 0.30, 2.25, 2.50, "3b  Chest radiograph", "U-Net (ResNet34) lung\nsegmentation, trained\non COVID-QU-Ex\n\n→ keep lung hull, flat lower\n   edge; mask the rest\n→ 448 × 448 pixels", TEAL)
 # cohort -> record and radiograph
 line(ax, [2.40, 2.68], [1.55, 1.55]); line(ax, [2.68, 2.68], [1.55, 4.30])
 arrow(ax, (2.68, 4.30), (2.95, 4.30)); arrow(ax, (2.68, 1.55), (2.95, 1.55))
@@ -57,12 +57,12 @@ line(ax, [5.20, 5.47], [4.30, 4.30]); line(ax, [5.47, 5.47], [1.30, 4.65])
 for yy in (4.65, 2.90, 1.30): arrow(ax, (5.47, yy), (5.75, yy))
 arrow(ax, (5.20, 0.70), (5.75, 0.70))
 box(ax, 8.75, 2.20, 2.05, 3.10, "5  Evaluation", "5-fold cross-validation\n(stratified by death and age)\nevery patient scored\nout-of-fold\n\nAUROC · Brier · calibration\nbootstrap 95% CIs\n\nimage ablation:\nrecord vs record + X-ray", RED, bsize=8)
-box(ax, 8.75, 0.30, 2.05, 1.45, "6  Combination", "Out-of-fold stacking\nXGBoost + LLM + VLM", GREY, bsize=8)
+box(ax, 8.75, 0.30, 2.05, 1.45, "6  Combination", "Out-of-fold stacking\nXGBoost + LLM\n(± VLM scores)", GREY, bsize=8)
 # model scores -> evaluation; evaluation -> combination
 for yy in (4.65, 2.90, 1.10): line(ax, [8.20, 8.48], [yy, yy])
 line(ax, [8.48, 8.48], [1.10, 4.65]); arrow(ax, (8.48, 3.75), (8.75, 3.75))
 arrow(ax, (9.775, 2.20), (9.775, 1.75))
-fig.savefig(FIGURES/"fig_pipeline.png", facecolor="white"); plt.close(fig)
+fig.savefig(FIGURES/"fig_pipeline.png", facecolor="white"); fig.savefig(FIGURES/"fig_pipeline.tif", facecolor="white", dpi=600, pil_kwargs={"compression": "tiff_lzw"}); plt.close(fig)
 
 # ---------- Figure 2: image preprocessing ----------
 nat = np.array(Image.open(f"{EX}/natural.png").convert("L"))
@@ -72,13 +72,19 @@ fig, axs = plt.subplots(1, 3, figsize=(10.5, 3.9), dpi=220, gridspec_kw={"wspace
 axs[0].imshow(nat, cmap="gray"); axs[0].set_title("a  Admission radiograph", loc="left", fontsize=11, weight="bold", color=NAVY)
 axs[1].imshow(nat, cmap="gray"); ov = np.zeros((*mask.shape, 4)); ov[mask] = (0.18, 0.55, 0.55, 0.45); axs[1].imshow(ov)
 axs[1].contour(mask, levels=[0.5], colors=["#2ee6d6"], linewidths=1.2)
-ys, xs = np.where(mask); y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
-axs[1].add_patch(plt.Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, ec="#ffb000", lw=1.6, ls="--"))
-axs[1].set_title("b  U-Net lung mask + crop box", loc="left", fontsize=11, weight="bold", color=NAVY)
+# Region kept, as in notebooks/03_chest_crops.ipynb: convex hull of the lung mask plus the two lower corners of its
+# bounding box (flat lower edge), dilated; pixels outside it are set to black before cropping to a square.
+import cv2
+m8 = mask.astype(np.uint8); bx, by, bw, bh = cv2.boundingRect(m8)
+pts = np.vstack([cv2.findNonZero(m8).reshape(-1, 2), [[bx, by + bh - 1], [bx + bw - 1, by + bh - 1]]]).astype(np.int32)
+hull = np.zeros_like(m8); cv2.fillConvexPoly(hull, cv2.convexHull(pts), 1)
+k = max(3, int(round(7 * nat.shape[0] / 256))); hull = cv2.dilate(hull, np.ones((k, k), np.uint8))
+axs[1].contour(hull, levels=[0.5], colors=["#ffb000"], linewidths=1.6, linestyles="--")
+axs[1].set_title("b  Lung mask + region kept", loc="left", fontsize=11, weight="bold", color=NAVY)
 axs[2].imshow(crop, cmap="gray"); axs[2].set_title("c  Chest crop (VLM input)", loc="left", fontsize=11, weight="bold", color=NAVY)
 for a in axs: a.set_xticks([]); a.set_yticks([]); [s.set_edgecolor("#bbbbbb") for s in a.spines.values()]
 axs[2].text(0.98, 0.02, "448 × 448", transform=axs[2].transAxes, ha="right", va="bottom", color="white", fontsize=8.5)
-fig.savefig(FIGURES/"fig_preprocess.png", bbox_inches="tight", facecolor="white"); plt.close(fig)
+fig.savefig(FIGURES/"fig_preprocess.png", bbox_inches="tight", facecolor="white"); fig.savefig(FIGURES/"fig_preprocess.tif", bbox_inches="tight", facecolor="white", dpi=600, pil_kwargs={"compression": "tiff_lzw"}); plt.close(fig)
 
 # ---------- Figure 3: prompt, model and scoring (units are inches) ----------
 fig, ax = canvas(11, 5.2)
@@ -107,5 +113,5 @@ arrow(ax, (7.30, 3.80), (7.90, 3.80))
 arrow(ax, (9.35, 3.00), (9.35, 2.40))
 arrow(ax, (7.90, 1.50), (7.30, 1.50), col=ORANGE, ls="--")
 ax.text(7.60, 1.58, "update\nLoRA", ha="center", va="bottom", fontsize=7, color=ORANGE)
-fig.savefig(FIGURES/"fig_model.png", facecolor="white"); plt.close(fig)
+fig.savefig(FIGURES/"fig_model.png", facecolor="white"); fig.savefig(FIGURES/"fig_model.tif", facecolor="white", dpi=600, pil_kwargs={"compression": "tiff_lzw"}); plt.close(fig)
 print("done")
