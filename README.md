@@ -19,7 +19,7 @@ We fine-tune a text-only LLM (Qwen2.5-3B-Instruct) and a vision–language model
 | Stacked: XGBoost + LLM + VLM record + VLM X-ray | — | 0.870 (0.838–0.898) |
 
 * The VLM learns real signal from the X-ray (0.705 from the image alone), but once fine-tuned, adding the X-ray to the record gave no demonstrable gain (ΔAUROC +0.003, 95% CI −0.005 to +0.011). Before fine-tuning, the X-ray did help the VLM (+0.040, 0.016 to 0.065).
-* The fine-tuned LLM performs similarly to XGBoost (difference +0.007, −0.015 to +0.026), and **combining the two improves discrimination** (+0.014, 0.003 to 0.025). The same gain appears with a label-free average that learns no weights (+0.015, 0.006 to 0.024).
+* The fine-tuned LLM performs similarly to XGBoost (difference +0.007, −0.015 to +0.026), and **combining the two improves discrimination** (+0.014, 0.003 to 0.025). The same gain appears with a label-free average that learns no weights (+0.015, 0.006 to 0.024) and with fully nested stacking (+0.015, 0.004 to 0.025; `src/10_nested_stacking.py`).
 * Adding the image models to XGBoost + LLM gave no demonstrable further gain (+0.003, −0.005 to +0.011).
 * If a ward can review the highest-risk 30% of admissions, XGBoost flags 115 of 153 deaths, XGBoost + LLM 119 and the four-model ensemble 124 (paired difference vs XGBoost +9, 0 to +16). At 10% capacity the four-model ensemble flags fewer deaths than XGBoost (59 vs 62), so no model is uniformly better.
 * Decision curves, capacity-constrained triage, calibration and subgroup results are produced by `src/08_decision_analysis.py`; post hoc sensitivity analyses by `src/09_sensitivity.py`.
@@ -62,9 +62,9 @@ pip install -r requirements.txt
 ./reproduce.sh
 ```
 
-`reproduce.sh` rebuilds every table, statistical result and figure in the paper on a CPU in about 5 minutes, starting from the clinical file and the saved out-of-fold predictions of the GPU models; compare its output with `expected_results.txt`. It does not re-download the radiographs or re-train the language models (see below). Two numbers in the paper are not rebuilt from files in this repository: the zero-shot full-film result (AUROC 0.548), whose predictions were not kept, and GPU training times.
+`reproduce.sh` rebuilds every table, statistical result and figure in the paper on a CPU in about 5 minutes, starting from the clinical file and the saved out-of-fold predictions of the GPU models; compare its output with `expected_results.txt`. It does not re-download the radiographs or re-train the language models (see below). GPU training times are not rebuilt. The zero-shot full-film result was re-run (AUROC 0.563, 0.512–0.613; `pred/zeroshot_VLM_X-ray_full.csv`) because the original run (0.548) did not keep its predictions.
 
-**Stacking design.** Combinations are fitted by logistic regression on the other folds' out-of-fold scores. Those scores came from base models trained with the held-out fold, so the stacking is not fully nested. `src/09_sensitivity.py` measures the effect on a CPU replica (fully nested 0.854 vs non-nested 0.852) and `src/04_combine_models.py` repeats every comparison with a label-free average that learns no weights.
+**Stacking design.** Combinations are fitted by logistic regression on the other folds' out-of-fold scores. Those scores came from base models trained with the held-out fold, so the stacking is not fully nested. For XGBoost + LLM we also ran fully nested stacking (20 extra LLM fine-tuning runs, `kaggle/v2_nested_and_fullfilm.py`; predictions in `pred/nested/`): 0.869 vs 0.854, +0.015 (0.004 to 0.025), and the non-nested design was not optimistic (−0.002, −0.005 to 0.002). `src/04_combine_models.py` also repeats every comparison with a label-free average that learns no weights.
 
 **What is included**
 

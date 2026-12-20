@@ -60,6 +60,7 @@ Table 2:
  zero-shot                 VLM                      Record + CXR  0.755 0.713 0.795    NaN
  zero-shot                 VLM Record + CXR + 3 similar patients  0.696 0.647 0.745    NaN
  zero-shot                 VLM                CXR only (cropped)  0.618 0.564 0.670    NaN
+ zero-shot                 VLM              CXR only (full film)  0.563 0.512 0.613    NaN
 fine-tuned                 LLM                            Record  0.861 0.830 0.889  0.103
 fine-tuned                 VLM                            Record  0.837 0.803 0.868  0.105
 fine-tuned                 VLM                          CXR only  0.705 0.658 0.752  0.125
@@ -178,6 +179,16 @@ S4. Stacking design (CPU replica, LR + RF + XGB):
 non-nested (as in 04_combine_models.py)  0.8520     NaN    NaN
                            fully nested  0.8536     NaN    NaN
                              difference -0.0015 -0.0042 0.0011
+== Fully nested XGBoost + LLM stacking (post hoc; uses the saved GPU inner runs)
+                 design     model   AUROC      lo     hi  Brier  dAUROC_vs_XGB    d_lo   d_hi
+             non-nested       XGB  0.8532  0.8181 0.8849 0.0984         0.0000  0.0000 0.0000
+             non-nested       LLM  0.8598  0.8291 0.8877 0.0994         0.0066 -0.0145 0.0258
+             non-nested XGB + LLM  0.8673  0.8352 0.8949 0.0959         0.0141  0.0027 0.0248
+                 nested       XGB  0.8543  0.8194 0.8861 0.0980         0.0000  0.0000 0.0000
+                 nested       LLM  0.8606  0.8296 0.8887 0.0996         0.0064 -0.0146 0.0255
+                 nested XGB + LLM  0.8688  0.8371 0.8966 0.0954         0.0145  0.0038 0.0251
+non-nested minus nested       XGB -0.0010 -0.0028 0.0008    NaN            NaN     NaN    NaN
+non-nested minus nested XGB + LLM -0.0015 -0.0048 0.0018    NaN            NaN     NaN    NaN
 == Table 1
 ['Patients, n', '925', '153', '772']
 ['Age 18–59 y', '427 (46%)', '21 (14%)', '406 (53%)']

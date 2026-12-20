@@ -120,6 +120,7 @@ b0 = pd.read_csv(PRED / "baselines.csv").set_index("PatientID").reindex(D.index)
 T2 = [("zero-shot", "LLM", "Record", zs("LLM_record"), False), ("zero-shot", "LLM", "Record + 3 similar patients", zs("LLM_record_RAG"), False),
       ("zero-shot", "VLM", "Record", zs("VLM_record"), False), ("zero-shot", "VLM", "Record + CXR", zs("VLM_record_X-ray"), False),
       ("zero-shot", "VLM", "Record + CXR + 3 similar patients", zs("VLM_record_X-ray_RAG"), False), ("zero-shot", "VLM", "CXR only (cropped)", zs("VLM_X-ray"), False),
+      ("zero-shot", "VLM", "CXR only (full film)", zs("VLM_X-ray_full"), False),
       ("fine-tuned", "LLM", "Record", sig(S["LLM"]), True), ("fine-tuned", "VLM", "Record", sig(S["VLM record"]), True),
       ("fine-tuned", "VLM", "CXR only", sig(S["VLM CXR"]), True), ("fine-tuned", "VLM", "Record + CXR", sig(S["VLM record+CXR"]), True),
       ("baseline", "Logistic regression", "Record features", b0["LogReg tuned"].values, True), ("baseline", "Random forest", "Record features", b0["RandomForest"].values, True),

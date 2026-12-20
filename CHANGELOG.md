@@ -14,6 +14,9 @@ Analysis code
   bootstrap intervals for every subgroup AUROC.
 * `kaggle/v2_nested_and_fullfilm.py` (new, GPU, post hoc): fully nested stacking of XGBoost + LLM and a re-run of the
   zero-shot full-film model, whose original predictions were not kept.
+* `src/10_nested_stacking.py` (new, post hoc): fully nested XGBoost + LLM stacking from the 20 inner runs in `pred/nested/`
+  (with the Kaggle logs): 0.869 vs 0.854, +0.015 (0.004 to 0.025); non-nested minus nested −0.002 (−0.005 to 0.002).
+  Full-film zero-shot re-run: AUROC 0.563 (0.512–0.613); original run 0.548, predictions not kept.
 * `src/09_sensitivity.py` (new, post hoc): size of the sex artifact for every model, film-timing sensitivity, and a
   CPU replica comparing fully nested with non-nested stacking.
 * `src/05_table1.py`: denominators shown when a variable is missing; a "sex not recorded" row.
